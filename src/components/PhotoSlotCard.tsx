@@ -54,6 +54,8 @@ export function PhotoSlotCard({ slot }: PhotoSlotCardProps) {
   );
 
   const handleReprintFile = async (file: File) => {
+    // A reprint replaces a photo that has already been printed; an unprinted slot has nothing to reprint.
+    if (!printed) return;
     setIsConverting(true);
     const result = await prepareImageFile(file);
     setIsConverting(false);
@@ -314,17 +316,19 @@ export function PhotoSlotCard({ slot }: PhotoSlotCardProps) {
         )}
       </div>
 
-      <input
-        ref={reprintInputRef}
-        type="file"
-        accept="image/*,.heic,.heif"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) handleReprintFile(file);
-          e.target.value = "";
-        }}
-        className="hidden"
-      />
+      {printed && (
+        <input
+          ref={reprintInputRef}
+          type="file"
+          accept="image/*,.heic,.heif"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) handleReprintFile(file);
+            e.target.value = "";
+          }}
+          className="hidden"
+        />
+      )}
       <input
         ref={fileInputRef}
         type="file"
