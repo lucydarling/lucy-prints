@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePhotoStore } from "@/store/photo-store";
+import { HelpLink } from "@/components/HelpLink";
 import {
   BOOK_THEMES,
   PRODUCTS,
@@ -224,7 +225,11 @@ export function HomePage({
               </form>
 
               {lookupError && (
-                <p className="text-xs text-red-500 mt-2">{lookupError}</p>
+                <p className="text-xs text-red-500 mt-2">
+                  {lookupError}{" "}
+                  {/* DRAFT copy — pending Haily. */}
+                  <HelpLink whatHappened={lookupError} className="underline underline-offset-2 whitespace-nowrap" />
+                </p>
               )}
 
               {emailSent && (

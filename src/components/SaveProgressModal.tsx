@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useSaveStore } from "@/store/save-store";
+import { HelpLink } from "@/components/HelpLink";
 import { usePhotoStore } from "@/store/photo-store";
 import { getProductForTheme } from "@/lib/photo-slots";
 import { getEntrySource } from "@/lib/entry-source";
@@ -38,6 +39,8 @@ function SaveProgressModalForm() {
   const [smsOptIn, setSmsOptIn] = useState(false);
   const [birthdateOptOut, setBirthdateOptOut] = useState(storedOptOut);
   const [error, setError] = useState("");
+  // True for a save that failed (not a form mistake the customer can fix themselves).
+  const [errorNeedsHelp, setErrorNeedsHelp] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // A pregnancy journal save asks for an email only: no baby name, no
@@ -59,6 +62,7 @@ function SaveProgressModalForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setErrorNeedsHelp(false);
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError("Please enter a valid email address.");
@@ -146,6 +150,7 @@ function SaveProgressModalForm() {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setErrorNeedsHelp(true);
     } finally {
       setLoading(false);
     }
@@ -296,7 +301,16 @@ function SaveProgressModalForm() {
 
           {/* Error */}
           {error && (
-            <p className="text-sm text-red-500 bg-red-50 rounded-lg px-3 py-2">{error}</p>
+            <p className="text-sm text-red-500 bg-red-50 rounded-lg px-3 py-2">
+              {error}
+              {errorNeedsHelp && (
+                <>
+                  {" "}
+                  {/* DRAFT copy — pending Haily. */}
+                  <HelpLink whatHappened={error} className="underline underline-offset-2 whitespace-nowrap" />
+                </>
+              )}
+            </p>
           )}
 
           {/* Submit */}

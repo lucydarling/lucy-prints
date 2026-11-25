@@ -14,6 +14,7 @@ import {
 import { clearShelvedBook, openBook, shelvedBookFor } from "@/lib/open-book";
 import type { PhotoEntry } from "@/store/photo-store";
 import { useStorageStatus } from "@/store/storage-status";
+import { HelpLink } from "@/components/HelpLink";
 
 interface SessionData {
   session: {
@@ -430,6 +431,15 @@ export default function ResumePage({
                 Start a New Book
               </button>
             </div>
+            {/* DRAFT copy — pending Haily. */}
+            <p className="mt-5 text-xs text-gray-500">
+              Still stuck?{" "}
+              <HelpLink
+                sessionToken={token}
+                whatHappened={error || "We couldn't load your session."}
+                className="underline underline-offset-2"
+              />
+            </p>
           </>
         )}
 

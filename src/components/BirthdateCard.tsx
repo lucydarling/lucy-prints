@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useSaveStore } from "@/store/save-store";
 import { usePhotoStore } from "@/store/photo-store";
+import { HelpLink } from "@/components/HelpLink";
 import { getProductForTheme } from "@/lib/photo-slots";
 import {
   birthdateCardKey,
@@ -150,7 +151,9 @@ export function BirthdateCard() {
       </div>
       {failed && (
         <p role="alert" className="text-xs text-red-600 mt-2">
-          We couldn&apos;t save that just now. Please try again.
+          We couldn&apos;t save that just now. Please try again.{" "}
+          {/* DRAFT copy — pending Haily. */}
+          <HelpLink whatHappened="We couldn't save the baby's birthday just now." className="underline underline-offset-2 whitespace-nowrap" />
         </p>
       )}
     </div>

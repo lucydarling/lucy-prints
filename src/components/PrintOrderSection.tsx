@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSaveStore } from "@/store/save-store";
+import { HelpLink } from "@/components/HelpLink";
 import { trackEvent } from "@/lib/track-event";
 
 /**
@@ -94,7 +95,12 @@ export function PrintOrderSection() {
       {saving && <p className="text-xs text-gray-500 mb-2">Saving your photos… one moment.</p>}
       {failed > 0 && (
         <p role="alert" className="text-xs text-red-600 mb-2">
-          {failed} photo{failed === 1 ? "" : "s"} didn&apos;t save. Fix {failed === 1 ? "it" : "them"} on the upload page before ordering.
+          {failed} photo{failed === 1 ? "" : "s"} didn&apos;t save. Fix {failed === 1 ? "it" : "them"} on the upload page before ordering.{" "}
+          {/* DRAFT copy — pending Haily. */}
+          <HelpLink
+            whatHappened={`${failed} photo${failed === 1 ? "" : "s"} didn't save before ordering prints.`}
+            className="underline underline-offset-2 whitespace-nowrap"
+          />
         </p>
       )}
       {errors.length > 0 && (
@@ -105,6 +111,12 @@ export function PrintOrderSection() {
               <li key={e}>{e}</li>
             ))}
           </ul>
+          <p className="mt-1">
+            <HelpLink
+              whatHappened={`We can't start this order yet: ${errors.join("; ")}`}
+              className="underline underline-offset-2"
+            />
+          </p>
         </div>
       )}
       <button

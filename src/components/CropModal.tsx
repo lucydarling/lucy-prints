@@ -5,6 +5,7 @@ import { removeFromCloud } from "@/lib/remove-from-cloud";
 import { Cropper, CropperRef } from "react-advanced-cropper";
 import "react-advanced-cropper/dist/style.css";
 import { usePhotoStore } from "@/store/photo-store";
+import { HelpLink } from "@/components/HelpLink";
 import {
   getBookSlots,
   getPrintDimensions,
@@ -237,6 +238,13 @@ function CropModalInner() {
             >
               Remove &amp; pick another
             </button>
+            {/* DRAFT copy — pending Haily. */}
+            <p className="mt-4 text-xs text-white/60">
+              <HelpLink
+                whatHappened="We couldn't open this photo. This file type isn't supported for cropping."
+                className="underline underline-offset-2"
+              />
+            </p>
           </div>
         ) : (
           <Cropper

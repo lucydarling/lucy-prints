@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { HelpLink } from "@/components/HelpLink";
 
 export default function Error({
   error,
@@ -48,6 +49,14 @@ export default function Error({
         >
           Try Again
         </button>
+        {/* DRAFT copy — pending Haily. */}
+        <p className="mt-4 text-xs text-gray-500">
+          Still stuck?{" "}
+          <HelpLink
+            whatHappened={`The app showed "Something went wrong"${error.digest ? ` (error ${error.digest})` : ""}.`}
+            className="underline underline-offset-2"
+          />
+        </p>
       </div>
     </div>
   );

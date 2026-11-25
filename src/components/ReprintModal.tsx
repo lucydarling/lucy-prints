@@ -5,6 +5,7 @@ import { Cropper, CropperRef } from "react-advanced-cropper";
 import "react-advanced-cropper/dist/style.css";
 import { usePhotoStore } from "@/store/photo-store";
 import { useSaveStore } from "@/store/save-store";
+import { HelpLink } from "@/components/HelpLink";
 import { refreshPrintedState, usePrintedStore } from "@/store/printed-store";
 import { uploadPhoto } from "@/hooks/useAutoUpload";
 import { getBookSlots, getPrintDimensions, getPrintSizeLabel } from "@/lib/photo-slots";
@@ -78,7 +79,13 @@ export function ReprintModal() {
         <Cropper ref={cropperRef} src={draft.url} stencilProps={{ aspectRatio: width / height }} onError={() => setError("We couldn't open this photo. Please try a JPG or PNG version.")} className="h-full" />
       </div>
       <div className="px-4 py-3 bg-black/50 text-center">
-        {error && <p role="alert" className="text-rose-300 text-xs mb-1">{error}</p>}
+        {error && (
+          <p role="alert" className="text-rose-300 text-xs mb-1">
+            {error}{" "}
+            {/* DRAFT copy — pending Haily. */}
+            <HelpLink whatHappened={error} className="underline underline-offset-2 whitespace-nowrap" />
+          </p>
+        )}
         <p className="text-white/60 text-xs">
           This is a paid reprint. Your printed photo stays as it is; the new one is added to your next order at the per-print price.
         </p>

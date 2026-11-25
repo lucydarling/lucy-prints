@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useSaveStore } from "@/store/save-store";
 import { usePhotoStore } from "@/store/photo-store";
+import { HelpLink } from "@/components/HelpLink";
 import { countMissingFromBrowser, isStorageFull, useStorageStatus } from "@/store/storage-status";
 
 /**
@@ -35,6 +36,10 @@ export function StorageFullBanner() {
         {!sessionToken ? (
           <>
             <p>Your browser is out of room. Save your progress to keep these photos.</p>
+            {/* DRAFT copy — pending Haily. */}
+            <p className="mt-2 text-xs">
+              <HelpLink whatHappened="Your browser is out of room. Save your progress to keep these photos." className="underline underline-offset-2" />
+            </p>
             <button
               onClick={() => setShowSaveModal(true)}
               className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-rose-500 hover:bg-rose-600 rounded-full transition-colors"
@@ -48,6 +53,9 @@ export function StorageFullBanner() {
             <p>
               Your browser is out of room, so it can&apos;t keep all of your photos here.
               They&apos;re saved in your account.
+            </p>
+            <p className="mt-2 text-xs">
+              <HelpLink whatHappened="Your browser is out of room, so it can't keep all of your photos here. They're saved in your account." className="underline underline-offset-2" />
             </p>
             <button
               onClick={() => router.push(`/resume/${sessionToken}`)}

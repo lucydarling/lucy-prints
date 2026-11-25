@@ -17,6 +17,7 @@ import { AfterDownloadFeedback } from "@/components/AfterDownloadFeedback";
 import { PrintOrderSection } from "@/components/PrintOrderSection";
 import { BirthdateCard } from "@/components/BirthdateCard";
 import { StorageFullBanner } from "@/components/StorageFullBanner";
+import { HelpLink } from "@/components/HelpLink";
 import { SaveReminder } from "@/components/SaveReminder";
 import { CropsLoading } from "@/components/CropsLoading";
 import { useStorageStatus } from "@/store/storage-status";
@@ -40,6 +41,8 @@ export default function ReviewPage() {
   useAutoUpload();
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  // Set when creating the ZIP fails. Shown inline (an alert() can't carry a help link).
+  const [downloadFailed, setDownloadFailed] = useState(false);
   const [showTrimExample, setShowTrimExample] = useState(false);
   const pendingDownload = useRef(false);
   const [pad3x3, setPad3x3] = useState(false);
@@ -92,7 +95,7 @@ export default function ReviewPage() {
       })
       .catch((err) => {
         console.error("Download error:", err);
-        alert("Something went wrong creating the download. Please try again.");
+        setDownloadFailed(true);
       })
       .finally(() => setDownloading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -133,6 +136,7 @@ export default function ReviewPage() {
   const uncroppedCount = totalPhotos - downloadableCount;
 
   const executeDownload = async () => {
+    setDownloadFailed(false);
     setDownloading(true);
     try {
       await downloadPhotosZip(photos, extras, bookTheme, {
@@ -146,7 +150,7 @@ export default function ReviewPage() {
       setDownloaded(true);
     } catch (err) {
       console.error("Download error:", err);
-      alert("Something went wrong creating the download. Please try again.");
+      setDownloadFailed(true);
     } finally {
       setDownloading(false);
     }
@@ -192,6 +196,8 @@ export default function ReviewPage() {
             </svg>
           </button>
           <h1 className="text-lg font-bold text-gray-900">Your Photos</h1>
+          {/* DRAFT copy — pending Haily. */}
+          <HelpLink className="ml-auto text-xs font-medium text-gray-500 underline underline-offset-2 hover:text-gray-800 whitespace-nowrap" />
         </div>
       </div>
 
@@ -370,6 +376,17 @@ export default function ReviewPage() {
                   Go back and finish cropping
                 </button>
               </div>
+            )}
+
+            {downloadFailed && (
+              <p role="alert" className="mb-2 text-xs text-red-600">
+                Something went wrong creating the download. Please try again.{" "}
+                {/* DRAFT copy — pending Haily. */}
+                <HelpLink
+                  whatHappened="Something went wrong creating the download."
+                  className="underline underline-offset-2 whitespace-nowrap"
+                />
+              </p>
             )}
 
             <button
