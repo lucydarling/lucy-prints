@@ -8,6 +8,7 @@ import { usePhotoStore } from "@/store/photo-store";
 import { prepareImageFile } from "@/lib/image-prep";
 import { SlotDetailsPanel } from "./SlotDetailsPanel";
 import { UploadErrorNote, useHasUploadError } from "./UploadErrorNote";
+import { InlineErrorNote } from "./InlineErrorNote";
 import { useSaveStore } from "@/store/save-store";
 import { refreshPrintedState, usePrintedStore } from "@/store/printed-store";
 
@@ -34,17 +35,20 @@ export function PhotoSlotCard({ slot }: PhotoSlotCardProps) {
   const [isEditingLabel, setIsEditingLabel] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isConverting, setIsConverting] = useState(false);
+  // Why the last file check or removal failed (shown inline; alert() can't hold a help link).
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const hasPhoto = photo && (photo.previewUrl || photo.croppedUrl);
   const displayUrl = photo?.croppedUrl || photo?.previewUrl;
 
   const handleFile = useCallback(
     async (file: File) => {
+      setActionError(null);
       setIsConverting(true);
       const result = await prepareImageFile(file);
       setIsConverting(false);
       if (!result.ok) {
-        alert(result.error);
+        setActionError(result.error);
         return;
       }
       setPhoto(slot.key, result.url);
@@ -56,11 +60,12 @@ export function PhotoSlotCard({ slot }: PhotoSlotCardProps) {
   const handleReprintFile = async (file: File) => {
     // A reprint replaces a photo that has already been printed; an unprinted slot has nothing to reprint.
     if (!printed) return;
+    setActionError(null);
     setIsConverting(true);
     const result = await prepareImageFile(file);
     setIsConverting(false);
     if (!result.ok) {
-      alert(result.error);
+      setActionError(result.error);
       return;
     }
     setReprintDraft({ slotKey: slot.key, url: result.url });
@@ -68,6 +73,7 @@ export function PhotoSlotCard({ slot }: PhotoSlotCardProps) {
 
   const removeReprint = async () => {
     if (!sessionToken) return;
+    setActionError(null);
     const res = await fetch("/api/photos/delete", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -75,7 +81,7 @@ export function PhotoSlotCard({ slot }: PhotoSlotCardProps) {
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.error || "Couldn't remove the replacement. Please try again.");
+      setActionError(data.error || "Couldn't remove the replacement. Please try again.");
       return;
     }
     await refreshPrintedState(sessionToken);
@@ -236,6 +242,7 @@ export function PhotoSlotCard({ slot }: PhotoSlotCardProps) {
           {getPrintSizeLabel(slot.size, slot.orientation)}&quot; print
         </p>
         <UploadErrorNote slotKey={slot.key} />
+        <InlineErrorNote message={actionError} />
         {printed && (
           <p className="mt-1 text-xs font-medium text-emerald-700">
             Printed{reprintPending ? " · replacement added to your next order" : ""}
@@ -280,11 +287,12 @@ export function PhotoSlotCard({ slot }: PhotoSlotCardProps) {
           <button
             onClick={async (e) => {
               e.stopPropagation();
+              setActionError(null);
               try {
                 await removeFromCloud(slot.key, false);
                 removePhoto(slot.key);
               } catch (err) {
-                alert((err as Error).message);
+                setActionError((err as Error).message);
               }
             }}
             className="p-1.5 text-gray-300 hover:text-red-400 transition-colors"

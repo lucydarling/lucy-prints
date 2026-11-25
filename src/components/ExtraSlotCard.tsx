@@ -13,6 +13,7 @@ import {
   type PrintOrientation,
 } from "@/lib/photo-slots";
 import { UploadErrorNote, useHasUploadError } from "./UploadErrorNote";
+import { InlineErrorNote } from "./InlineErrorNote";
 
 interface ExtraSlotCardProps {
   extra: ExtraPrint;
@@ -41,6 +42,8 @@ export function ExtraSlotCard({ extra, label }: ExtraSlotCardProps) {
   const printed = usePrintedStore((s) => s.printedExtras.includes(extra.id));
   const [isDragOver, setIsDragOver] = useState(false);
   const [isConverting, setIsConverting] = useState(false);
+  // Why the last file check or removal failed (shown inline; alert() can't hold a help link).
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const hasUploadError = useHasUploadError(extra.id);
   const hasPhoto = extra.previewUrl || extra.croppedUrl;
@@ -62,11 +65,12 @@ export function ExtraSlotCard({ extra, label }: ExtraSlotCardProps) {
 
   const handleFile = useCallback(
     async (file: File) => {
+      setActionError(null);
       setIsConverting(true);
       const result = await prepareImageFile(file);
       if (!result.ok) {
         setIsConverting(false);
-        alert(result.error);
+        setActionError(result.error);
         return;
       }
       // Match the print to the photo's shape so the cropper opens on the
@@ -202,6 +206,7 @@ export function ExtraSlotCard({ extra, label }: ExtraSlotCardProps) {
         </p>
         {printed && <p className="mt-1 text-xs font-medium text-emerald-700">Printed</p>}
         <UploadErrorNote slotKey={extra.id} />
+        <InlineErrorNote message={actionError} />
 
         {/* Square sizes look the same either way — only offer the choice
             where it changes the shape of the print. */}
@@ -238,11 +243,12 @@ export function ExtraSlotCard({ extra, label }: ExtraSlotCardProps) {
           <button
             onClick={async (e) => {
               e.stopPropagation();
+              setActionError(null);
               try {
                 await removeFromCloud(extra.id, true);
                 removeExtra(extra.id);
               } catch (err) {
-                alert((err as Error).message);
+                setActionError((err as Error).message);
               }
             }}
             className="p-1.5 text-gray-300 hover:text-red-400 transition-colors"

@@ -36,6 +36,8 @@ function CropModalInner() {
   const setExtraOrientation = usePhotoStore((s) => s.setExtraOrientation);
   const cropperRef = useRef<CropperRef>(null);
   const [loadError, setLoadError] = useState(false);
+  // Set when removing the un-openable photo fails (shown inline; alert() can't hold a help link).
+  const [removeError, setRemoveError] = useState<string | null>(null);
   // Current tilt of the photo in degrees (positive = clockwise), kept in step
   // with the cropper so the slider follows two-finger twists too.
   const [tilt, setTilt] = useState(0);
@@ -144,10 +146,11 @@ function CropModalInner() {
   // uploaded-but-uncroppable slot (which would otherwise inflate counts
   // and produce an empty ZIP).
   const handleRemoveAndClose = async () => {
+    setRemoveError(null);
     try {
       await removeFromCloud(editingSlot, Boolean(extra));
     } catch (err) {
-      alert((err as Error).message);
+      setRemoveError((err as Error).message);
       return;
     }
     if (extra) {
@@ -238,10 +241,17 @@ function CropModalInner() {
             >
               Remove &amp; pick another
             </button>
+            {removeError && (
+              <p role="alert" className="mt-3 max-w-xs text-xs leading-snug text-red-300">
+                {removeError}
+              </p>
+            )}
             {/* DRAFT copy — pending Haily. */}
             <p className="mt-4 text-xs text-white/60">
               <HelpLink
-                whatHappened="We couldn't open this photo. This file type isn't supported for cropping."
+                whatHappened={
+                  removeError ?? "We couldn't open this photo. This file type isn't supported for cropping."
+                }
                 className="underline underline-offset-2"
               />
             </p>

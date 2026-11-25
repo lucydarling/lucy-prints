@@ -12,6 +12,7 @@ import {
   type LittleYearsAge,
 } from "@/lib/extra-pages";
 import { ExtraSlotCard } from "./ExtraSlotCard";
+import { InlineErrorNote } from "./InlineErrorNote";
 
 interface ExtraPagesCardProps {
   themeId: string;
@@ -33,6 +34,8 @@ export function ExtraPagesCard({ themeId, age, expanded, onExpandedChange }: Ext
   const setEditingSlot = usePhotoStore((s) => s.setEditingSlot);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isConverting, setIsConverting] = useState(false);
+  // Why the last photo was refused (shown inline; alert() can't hold a help link).
+  const [fileError, setFileError] = useState<string | null>(null);
   const [showReminder, setShowReminder] = useState(false);
 
   const pages = extraPagesFor(allExtras, age.age);
@@ -54,11 +57,12 @@ export function ExtraPagesCard({ themeId, age, expanded, onExpandedChange }: Ext
   }, [themeId, age]);
 
   const handleFile = async (file: File) => {
+    setFileError(null);
     setIsConverting(true);
     const result = await prepareImageFile(file);
     setIsConverting(false);
     if (!result.ok) {
-      alert(result.error);
+      setFileError(result.error);
       return;
     }
     const id = addExtraPage(age.age);
@@ -125,6 +129,7 @@ export function ExtraPagesCard({ themeId, age, expanded, onExpandedChange }: Ext
               >
                 {isConverting ? "Converting…" : "Add a photo"}
               </button>
+              <InlineErrorNote message={fileError} className="mt-2 text-xs leading-snug text-red-600" />
             </div>
           </div>
         )}
