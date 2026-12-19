@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { EntrySourceCapture } from "@/components/EntrySourceCapture";
+import { FeedbackFooterLink } from "@/components/FeedbackFooterLink";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -46,6 +47,10 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
+  },  appleWebApp: {
+    capable: true,
+    title: "Photo Lab",
+    statusBarStyle: "default",
   },
 };
 
@@ -92,6 +97,8 @@ export default function RootLayout({
           <a href="https://lucydarling.com/pages/privacy-policy" className="hover:text-gray-600 transition-colors">Privacy</a>
           <span className="mx-2">·</span>
           <a href="mailto:customerservice@lucydarling.com" className="hover:text-gray-600 transition-colors">Contact</a>
+          <span className="mx-2">·</span>
+          <FeedbackFooterLink />
         </footer>
       </body>
     </html>

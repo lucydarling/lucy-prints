@@ -13,6 +13,7 @@ import { SaveProgressModal } from "@/components/SaveProgressModal";
 import { BabyInfoModal } from "@/components/BabyInfoModal";
 import { useAutoUpload } from "@/hooks/useAutoUpload";
 import { DownloadReviewPrompt } from "@/components/ReviewPromptCard";
+import { AfterDownloadFeedback } from "@/components/AfterDownloadFeedback";
 import { PrintOrderSection } from "@/components/PrintOrderSection";
 import { BirthdateCard } from "@/components/BirthdateCard";
 import { StorageFullBanner } from "@/components/StorageFullBanner";
@@ -447,6 +448,7 @@ export default function ReviewPage() {
             )}
 
             {downloaded && <DownloadReviewPrompt themeId={bookTheme} />}
+            {downloaded && <AfterDownloadFeedback />}
           </div>
         )}
 

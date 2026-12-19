@@ -89,6 +89,19 @@ export default function UploadPage() {
       </div>
 
       <ProgressBar />
+      {/* Quick way down to the optional Extra Prints list at the bottom. */}
+      <div className="max-w-2xl mx-auto px-4 pt-3 text-right">
+        <a
+          href="#extra-prints"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("extra-prints")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          className="text-xs font-medium text-rose-500 hover:text-rose-600 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"
+        >
+          Want extra prints? Jump to Extra Prints &darr;
+        </a>
+      </div>
       <PrintProgressBanner />
       <StorageFullBanner />
       <SaveReminder />
@@ -173,7 +186,7 @@ export default function UploadPage() {
         })}
 
         {/* Extra Prints section */}
-        <div className="mb-6 px-4">
+        <div id="extra-prints" className="mb-6 px-4 scroll-mt-28">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-base font-semibold text-gray-800">
               Extra Prints
@@ -213,7 +226,7 @@ export default function UploadPage() {
 
       {/* Floating review button */}
       {uploaded > 0 && (
-        <div className="fixed bottom-0 inset-x-0 p-4 bg-white/95 backdrop-blur-sm border-t border-gray-100 safe-bottom">
+        <div data-bottom-bar className="fixed bottom-0 inset-x-0 p-4 bg-white/95 backdrop-blur-sm border-t border-gray-100 safe-bottom">
           <div className="max-w-2xl mx-auto">
             <button
               onClick={() => router.push("/review")}
