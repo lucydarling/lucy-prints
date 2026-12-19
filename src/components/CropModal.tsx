@@ -268,7 +268,7 @@ function CropModalInner() {
                 onClick={() => setStraightening(true)}
                 className="min-h-11 px-5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
               >
-                Straighten
+                Tilt
               </button>
               <button
                 type="button"
@@ -297,7 +297,7 @@ function CropModalInner() {
           ) : (
             <div className="max-w-sm mx-auto mb-1">
               <div className="flex items-center justify-between text-white/80 text-xs font-medium px-1">
-                <label htmlFor="crop-straighten">Straighten the photo</label>
+                <label htmlFor="crop-straighten">Tilt the photo</label>
                 <span aria-hidden="true" className="tabular-nums">
                   {tilt === 0 ? "level" : `${Math.abs(tilt).toFixed(1)}° ${tilt > 0 ? "right" : "left"}`}
                 </span>
@@ -346,7 +346,7 @@ function CropModalInner() {
                   onClick={() => setStraightening(false)}
                   className="min-h-11 px-5 rounded-full bg-white text-gray-900 text-sm font-semibold"
                 >
-                  Finish
+                  Done
                 </button>
               </div>
             </div>
