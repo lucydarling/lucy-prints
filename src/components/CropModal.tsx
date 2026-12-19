@@ -108,6 +108,13 @@ function CropModalInner() {
     setEditingSlot(null);
   };
 
+  // Quarter turns, applied to the photo itself (the crop box stays put), so a
+  // sideways phone photo can be stood up. getCanvas() in handleDone reads the
+  // rotated image, so the turn is baked into what gets uploaded and printed.
+  const handleRotate = (angle: -90 | 90) => {
+    cropperRef.current?.rotateImage(angle);
+  };
+
   // Remove the un-openable photo entirely so it can't linger as an
   // uploaded-but-uncroppable slot (which would otherwise inflate counts
   // and produce an empty ZIP).
@@ -220,11 +227,35 @@ function CropModalInner() {
         )}
       </div>
 
-      {/* Footer hint */}
+      {/* Footer: rotate + hint */}
       {!loadError && (
         <div className="px-4 py-3 bg-black/50 text-center">
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <button
+              type="button"
+              onClick={() => handleRotate(-90)}
+              aria-label="Rotate photo left"
+              className="flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+              </svg>
+              Rotate left
+            </button>
+            <button
+              type="button"
+              onClick={() => handleRotate(90)}
+              aria-label="Rotate photo right"
+              className="flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
+            >
+              Rotate right
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m15 15 6-6m0 0-6-6m6 6H9a6 6 0 0 0 0 12h3" />
+              </svg>
+            </button>
+          </div>
           <p className="text-white/60 text-xs">
-            Pinch to zoom. Drag to position. Photo will print at {sizeLabel}
+            Pinch to zoom. Drag to position. Turn it with the buttons above. Photo will print at {sizeLabel}
             &quot; at 300 DPI.
           </p>
         </div>
