@@ -39,6 +39,7 @@ body {
 .crop-grid-on {
   opacity: 1 !important;
   color: rgba(255, 255, 255, 0.75) !important;
+}
 
 /* A fixed bottom bar (the Download button) would sit on top of the footer links
    at the end of the page. Give the footer room to scroll clear of it. */
