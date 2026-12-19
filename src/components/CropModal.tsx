@@ -35,6 +35,9 @@ function CropModalInner() {
   const setExtraOrientation = usePhotoStore((s) => s.setExtraOrientation);
   const cropperRef = useRef<CropperRef>(null);
   const [loadError, setLoadError] = useState(false);
+  // Current tilt of the photo in degrees (positive = clockwise), kept in step
+  // with the cropper so the slider follows two-finger twists too.
+  const [tilt, setTilt] = useState(0);
 
   // Read the editing extra's orientation up here so the refresh effect below
   // sits above the early returns and keeps a stable hook order.
@@ -108,11 +111,21 @@ function CropModalInner() {
     setEditingSlot(null);
   };
 
-  // Quarter turns, applied to the photo itself (the crop box stays put), so a
-  // sideways phone photo can be stood up. getCanvas() in handleDone reads the
-  // rotated image, so the turn is baked into what gets uploaded and printed.
-  const handleRotate = (angle: -90 | 90) => {
-    cropperRef.current?.rotateImage(angle);
+  // Straightening: a small tilt applied to the photo itself (the crop box stays
+  // put), for a slightly crooked shot. getCanvas() in handleDone reads the
+  // rotated image, so the tilt is baked into what gets uploaded and printed.
+  // The cropper zooms in just enough that no empty corner ever shows.
+  const handleTilt = (next: number) => {
+    const cropper = cropperRef.current;
+    if (!cropper) return;
+    cropper.rotateImage(next - tilt, { transitions: false });
+  };
+
+  const syncTilt = (cropper: CropperRef) => {
+    let angle = cropper.getTransforms().rotate % 360;
+    if (angle > 180) angle -= 360;
+    if (angle < -180) angle += 360;
+    setTilt(Math.round(angle * 10) / 10);
   };
 
   // Remove the un-openable photo entirely so it can't linger as an
@@ -221,41 +234,46 @@ function CropModalInner() {
             stencilProps={{
               aspectRatio,
             }}
+            backgroundWrapperProps={{ rotateImage: { touch: true } }}
+            onUpdate={syncTilt}
             onError={() => setLoadError(true)}
             className="h-full"
           />
         )}
       </div>
 
-      {/* Footer: rotate + hint */}
+      {/* Footer: straighten + hint */}
       {!loadError && (
         <div className="px-4 py-3 bg-black/50 text-center">
-          <div className="flex items-center justify-center gap-3 mb-2">
+          <div className="flex items-center gap-3 max-w-sm mx-auto mb-2">
+            <label
+              htmlFor="crop-straighten"
+              className="text-white/80 text-xs font-medium shrink-0"
+            >
+              Straighten
+            </label>
+            <input
+              id="crop-straighten"
+              type="range"
+              min={-15}
+              max={15}
+              step={0.1}
+              value={Math.max(-15, Math.min(15, tilt))}
+              onChange={(e) => handleTilt(Number(e.target.value))}
+              aria-valuetext={`${tilt.toFixed(1)} degrees`}
+              className="flex-1 h-11 accent-rose-400"
+            />
             <button
               type="button"
-              onClick={() => handleRotate(-90)}
-              aria-label="Rotate photo left"
-              className="flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
+              onClick={() => handleTilt(0)}
+              disabled={tilt === 0}
+              className="text-xs font-medium shrink-0 w-12 text-rose-400 hover:text-rose-300 disabled:text-white/30"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
-              </svg>
-              Rotate left
-            </button>
-            <button
-              type="button"
-              onClick={() => handleRotate(90)}
-              aria-label="Rotate photo right"
-              className="flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
-            >
-              Rotate right
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m15 15 6-6m0 0-6-6m6 6H9a6 6 0 0 0 0 12h3" />
-              </svg>
+              {tilt === 0 ? "0°" : "Reset"}
             </button>
           </div>
           <p className="text-white/60 text-xs">
-            Pinch to zoom. Drag to position. Turn it with the buttons above. Photo will print at {sizeLabel}
+            Pinch to zoom. Twist with two fingers or use the slider to straighten. Drag to position. Photo will print at {sizeLabel}
             &quot; at 300 DPI.
           </p>
         </div>
