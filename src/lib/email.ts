@@ -318,6 +318,15 @@ ${isError ? "" : `<li>Session token: ${esc(info.sessionToken || "(none on the or
  * picked them up). One order → its own alert; 2+ → a single "pfRouter may be down" alert.
  */
 /** A folder in a hotfolder's _error that matches no print order of ours. Sent once per folder. */
+/** One feedback submission, to Kevin (FEEDBACK_ALERT_TO overrides). Recorded as an "alert" send. */
+export async function sendFeedbackNotification(
+  email: { subject: string; html: string; replyTo?: string },
+  sessionId?: string | null
+) {
+  const to = process.env.FEEDBACK_ALERT_TO || process.env.PRINT_ORDER_ALERT_TO || "kevin@lucydarling.com";
+  return sendEmail({ to, ...email }, { route: "alert", sessionId: sessionId ?? null });
+}
+
 export async function sendPrintOrderUnknownFolderAlert(info: { destination: string; folder: string; reason: string }) {
   const to = process.env.PRINT_ORDER_ALERT_TO || "kevin@lucydarling.com";
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

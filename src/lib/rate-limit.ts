@@ -54,6 +54,8 @@ export const RATE_LIMITS = {
   // Email spam is the abuse vector → tight per-email, looser per-IP.
   myBooksEmailPerEmail: { limit: 3, window: "10 m", prefix: "rl:mybooks:email" },
   myBooksEmailPerIp: { limit: 10, window: "10 m", prefix: "rl:mybooks:ip" },
+  // Feedback form: a person writes one or two notes, never a stream. Per IP.
+  feedbackPerIp: { limit: 5, window: "10 m", prefix: "rl:feedback:ip" },
   // magic-link keeps its existing 60s per-email throttle; this caps per-IP fan-out.
   magicLinkPerIp: { limit: 5, window: "10 m", prefix: "rl:magic:ip" },
 } as const satisfies Record<string, RateLimitRule>;
