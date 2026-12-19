@@ -31,7 +31,6 @@ import { useNotesSync } from "@/hooks/useNotesSync";
 import { ReviewMilestoneBanner } from "@/components/ReviewMilestoneBanner";
 import { BirthdateCard } from "@/components/BirthdateCard";
 import { StorageFullBanner } from "@/components/StorageFullBanner";
-import { HelpLink } from "@/components/HelpLink";
 import { SaveReminder } from "@/components/SaveReminder";
 import { CropsLoading } from "@/components/CropsLoading";
 import { useStorageStatus } from "@/store/storage-status";
@@ -85,11 +84,7 @@ export default function UploadPage() {
           <button onClick={() => router.push("/")} className="flex items-center gap-2 shrink-0">
             <Image src="/logo.png" alt="Lucy Darling" width={80} height={64} />
           </button>
-          <div className="flex items-center gap-3">
-            {/* DRAFT copy — pending Haily. */}
-            <HelpLink className="text-xs font-medium text-gray-500 underline underline-offset-2 hover:text-gray-800 whitespace-nowrap" />
-            <BookSwitcher />
-          </div>
+          <BookSwitcher />
         </div>
       </div>
 

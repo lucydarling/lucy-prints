@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { EntrySourceCapture } from "@/components/EntrySourceCapture";
+import { HelpLink } from "@/components/HelpLink";
 import { FeedbackFooterLink } from "@/components/FeedbackFooterLink";
 
 const geistSans = Geist({
@@ -96,7 +97,7 @@ export default function RootLayout({
           <span className="mx-2">·</span>
           <a href="https://lucydarling.com/pages/privacy-policy" className="hover:text-gray-600 transition-colors">Privacy</a>
           <span className="mx-2">·</span>
-          <a href="mailto:customerservice@lucydarling.com" className="hover:text-gray-600 transition-colors">Contact</a>
+          <HelpLink label="Contact" className="hover:text-gray-600 transition-colors" />
           <span className="mx-2">·</span>
           <FeedbackFooterLink />
         </footer>

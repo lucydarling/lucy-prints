@@ -196,8 +196,6 @@ export default function ReviewPage() {
             </svg>
           </button>
           <h1 className="text-lg font-bold text-gray-900">Your Photos</h1>
-          {/* DRAFT copy — pending Haily. */}
-          <HelpLink className="ml-auto text-xs font-medium text-gray-500 underline underline-offset-2 hover:text-gray-800 whitespace-nowrap" />
         </div>
       </div>
 
