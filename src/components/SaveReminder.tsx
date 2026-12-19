@@ -7,12 +7,12 @@ import { countCropped } from "@/lib/review-prompt";
 import { getBookSlots } from "@/lib/photo-slots";
 
 /** Cropped photos on an unsaved book before the reminder shows. */
-export const SAVE_REMINDER_AT = 5;
+export const SAVE_REMINDER_AT = 3;
 
 /**
  * Unsaved work lives only in this browser, and Safari clears a site's stored
  * data (IndexedDB included) after seven days of Safari use without a visit.
- * So once an unsaved book has 5 photos, a small note stays at the top until
+ * So once an unsaved book has 3 photos, a small note stays at the top until
  * it's saved. Not dismissable. The out-of-room banner, when it shows, says
  * the same thing more urgently, so this steps aside for it.
  * DRAFT copy, pending Haily.
