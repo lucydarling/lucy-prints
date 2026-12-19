@@ -38,6 +38,9 @@ function CropModalInner() {
   // Current tilt of the photo in degrees (positive = clockwise), kept in step
   // with the cropper so the slider follows two-finger twists too.
   const [tilt, setTilt] = useState(0);
+  // True while the slider is held. With a tilted photo it keeps the guide grid
+  // on screen so the customer can line a horizon or door frame up with it.
+  const [holding, setHolding] = useState(false);
 
   // Read the editing extra's orientation up here so the refresh effect below
   // sits above the early returns and keeps a stable hook order.
@@ -233,6 +236,11 @@ function CropModalInner() {
             src={previewUrl}
             stencilProps={{
               aspectRatio,
+              // Guide lines while the photo is tilted or the slider is held.
+              grid: holding || tilt !== 0,
+              // The library fades the grid out unless the crop box is being
+              // dragged; this class (globals.css) keeps it on while tilting.
+              gridClassName: "crop-grid-on",
             }}
             backgroundWrapperProps={{ rotateImage: { touch: true } }}
             onUpdate={syncTilt}
@@ -245,35 +253,46 @@ function CropModalInner() {
       {/* Footer: straighten + hint */}
       {!loadError && (
         <div className="px-4 py-3 bg-black/50 text-center">
-          <div className="flex items-center gap-3 max-w-sm mx-auto mb-2">
-            <label
-              htmlFor="crop-straighten"
-              className="text-white/80 text-xs font-medium shrink-0"
-            >
-              Straighten
-            </label>
-            <input
-              id="crop-straighten"
-              type="range"
-              min={-15}
-              max={15}
-              step={0.1}
-              value={Math.max(-15, Math.min(15, tilt))}
-              onChange={(e) => handleTilt(Number(e.target.value))}
-              aria-valuetext={`${tilt.toFixed(1)} degrees`}
-              className="flex-1 h-11 accent-rose-400"
-            />
-            <button
-              type="button"
-              onClick={() => handleTilt(0)}
-              disabled={tilt === 0}
-              className="text-xs font-medium shrink-0 w-12 text-rose-400 hover:text-rose-300 disabled:text-white/30"
-            >
-              {tilt === 0 ? "0°" : "Reset"}
-            </button>
+          <div className="max-w-sm mx-auto mb-1">
+            <div className="flex items-center justify-between text-white/80 text-xs font-medium px-1">
+              <label htmlFor="crop-straighten">Straighten the photo</label>
+              <span aria-hidden="true" className="tabular-nums">
+                {tilt === 0 ? "level" : `${Math.abs(tilt).toFixed(1)}° ${tilt > 0 ? "right" : "left"}`}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <svg className="w-5 h-5 shrink-0 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+              </svg>
+              <input
+                id="crop-straighten"
+                type="range"
+                min={-15}
+                max={15}
+                step={0.1}
+                value={Math.max(-15, Math.min(15, tilt))}
+                onChange={(e) => handleTilt(Number(e.target.value))}
+                onPointerDown={() => setHolding(true)}
+                onPointerUp={() => setHolding(false)}
+                onPointerCancel={() => setHolding(false)}
+                aria-valuetext={tilt === 0 ? "level" : `${Math.abs(tilt).toFixed(1)} degrees ${tilt > 0 ? "right" : "left"}`}
+                className="flex-1 h-11 accent-rose-400"
+              />
+              <svg className="w-5 h-5 shrink-0 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m15 15 6-6m0 0-6-6m6 6H9a6 6 0 0 0 0 12h3" />
+              </svg>
+              <button
+                type="button"
+                onClick={() => handleTilt(0)}
+                disabled={tilt === 0}
+                className="text-xs font-medium shrink-0 w-12 text-rose-400 hover:text-rose-300 disabled:text-transparent"
+              >
+                Reset
+              </button>
+            </div>
           </div>
           <p className="text-white/60 text-xs">
-            Pinch to zoom. Twist with two fingers or use the slider to straighten. Drag to position. Photo will print at {sizeLabel}
+            Pinch to zoom. Twist with two fingers or use the slider to straighten. Drag to move. Photo will print at {sizeLabel}
             &quot; at 300 DPI.
           </p>
         </div>
