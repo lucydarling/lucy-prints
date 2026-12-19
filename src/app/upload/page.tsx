@@ -213,7 +213,7 @@ export default function UploadPage() {
 
       {/* Floating review button */}
       {uploaded > 0 && (
-        <div className="fixed bottom-0 inset-x-0 p-4 bg-white/95 backdrop-blur-sm border-t border-gray-100 safe-bottom">
+        <div data-bottom-bar className="fixed bottom-0 inset-x-0 p-4 bg-white/95 backdrop-blur-sm border-t border-gray-100 safe-bottom">
           <div className="max-w-2xl mx-auto">
             <button
               onClick={() => router.push("/review")}
