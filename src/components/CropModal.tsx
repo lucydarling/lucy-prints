@@ -158,7 +158,7 @@ function CropModalInner() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 flex flex-col">
+    <div className="fixed inset-x-0 top-0 h-dvh z-50 bg-black/90 flex flex-col overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-black/50">
         <button
@@ -219,7 +219,7 @@ function CropModalInner() {
       </div>
 
       {/* Cropper — or an inline error if the photo couldn't be opened */}
-      <div className="flex-1 relative">
+      <div className="flex-1 min-h-0 relative overflow-hidden">
         {loadError ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
             <svg className="w-12 h-12 text-rose-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -260,7 +260,7 @@ function CropModalInner() {
 
       {/* Footer: straighten mode + hint */}
       {!loadError && (
-        <div className="px-4 py-3 bg-black/50 text-center">
+        <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-black/50 text-center shrink-0">
           {!straightening ? (
             <div className="flex flex-wrap items-center justify-center gap-3 mb-2">
               <button
